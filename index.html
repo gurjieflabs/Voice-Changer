@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Changer — Gurjief Labs</title>
+<meta name="description" content="Voice Changer by Gurjief Labs — transform your voice with real-time effects. Record, change, share.">
+<style>
+  :root{
+    --bg:#0b0d17;
+    --panel:#141829;
+    --line:rgba(255,255,255,.08);
+    --txt:#eef0f7;
+    --muted:#9aa1b8;
+    --a:#7c5cff;
+    --b:#23d5c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(600px 400px at 15% -5%, rgba(124,92,255,.35), transparent 70%),
+      radial-gradient(500px 360px at 90% 10%, rgba(35,213,200,.22), transparent 70%);
+  }
+
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);
+    background:rgba(11,13,23,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--a),var(--b));
+    display:grid;place-items:center;
+  }
+  .mark svg{width:17px;height:17px}
+  .nav nav{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  .nav nav a:hover{color:var(--txt)}
+  @media(max-width:620px){.nav nav{display:none}}
+
+  .hero{padding:96px 0 72px;text-align:center}
+  .pill{
+    display:inline-block;padding:6px 14px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);
+    font-size:12.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;
+  }
+  h1{
+    margin:22px 0 18px;
+    font-size:clamp(38px,7vw,68px);line-height:1.05;letter-spacing:-.035em;font-weight:800;
+  }
+  h1 span{
+    background:linear-gradient(100deg,var(--a),var(--b));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{max-width:580px;margin:0 auto;color:var(--muted);font-size:18px}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:13px 24px;border-radius:12px;font-weight:600;font-size:15px;
+    text-decoration:none;transition:transform .15s ease,opacity .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-p{background:linear-gradient(135deg,var(--a),var(--b));color:#06070f}
+  .btn-s{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+
+  .wave{display:flex;align-items:flex-end;justify-content:center;gap:5px;height:72px;margin-top:58px}
+  .wave i{
+    width:5px;border-radius:3px;
+    background:linear-gradient(180deg,var(--b),var(--a));
+    animation:bounce 1.3s ease-in-out infinite;
+  }
+  @keyframes bounce{0%,100%{height:12%}50%{height:100%}}
+
+  section{padding:68px 0}
+  h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.025em;margin-bottom:12px}
+  .lead{color:var(--muted);margin-bottom:34px;max-width:620px}
+
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{
+    padding:26px;border-radius:16px;
+    background:var(--panel);border:1px solid var(--line);
+    transition:border-color .2s ease,transform .2s ease;
+  }
+  .card:hover{border-color:rgba(124,92,255,.5);transform:translateY(-3px)}
+  .ico{
+    width:40px;height:40px;border-radius:11px;margin-bottom:16px;
+    display:grid;place-items:center;font-size:19px;
+    background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.25);
+  }
+  .card h3{font-size:17px;margin-bottom:7px;letter-spacing:-.01em}
+  .card p{color:var(--muted);font-size:14.5px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{
+    padding:9px 16px;border-radius:999px;font-size:14px;
+    border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);
+  }
+
+  .legal{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px;
+  }
+  .legal h3{font-size:16px;margin:22px 0 7px}
+  .legal h3:first-of-type{margin-top:0}
+  .legal p,.legal li{color:var(--muted);font-size:14.5px}
+  .legal ul{padding-left:20px;margin-top:6px}
+
+  footer{border-top:1px solid var(--line);padding:34px 0;margin-top:40px}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+  .foot a:hover{color:var(--txt)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06070f" stroke-width="2.4" stroke-linecap="round">
+          <path d="M3 12h2M8 7v10M13 4v16M18 9v6M21 12h0"/>
+        </svg>
+      </span>
+      Gurjief Labs
+    </div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#effects">Effects</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="pill">Android · Free</span>
+    <h1>Sound like<br><span>anyone you want</span></h1>
+    <p class="sub">Voice Changer records your voice and reshapes it in seconds — robot, chipmunk, monster, alien and more. Save it, share it, replay it.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="#features">See what it does</a>
+      <a class="btn btn-s" href="https://github.com/gurjieflabs/Voice-Changer">View on GitHub</a>
+    </div>
+    <div class="wave" id="wave"></div>
+  </div>
+
+  <section id="features">
+    <h2>Built for quick, fun edits</h2>
+    <p class="lead">No timeline, no learning curve. Hit record, pick an effect, hear it instantly.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">🎙️</div>
+        <h3>One-tap recording</h3>
+        <p>Start and stop with a single button. Your clip is ready the moment you lift your finger.</p>
+      </div>
+      <div class="card">
+        <div class="ico">✨</div>
+        <h3>Instant effects</h3>
+        <p>Switch between voices and hear the result right away — no rendering, no waiting.</p>
+      </div>
+      <div class="card">
+        <div class="ico">💾</div>
+        <h3>Save &amp; share</h3>
+        <p>Keep clips on your device or send them straight to chat apps and social feeds.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📂</div>
+        <h3>Import your own audio</h3>
+        <p>Apply the same effects to audio files already saved on your phone.</p>
+      </div>
+      <div class="card">
+        <div class="ico">⚡</div>
+        <h3>Light and fast</h3>
+        <p>Small download, quick startup, and it runs comfortably on older devices.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🔒</div>
+        <h3>Stays on your phone</h3>
+        <p>Recordings are processed locally. Nothing is uploaded to our servers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="effects">
+    <h2>Voices in the box</h2>
+    <p class="lead">A set of presets covering the classics, plus pitch and speed you can nudge yourself.</p>
+    <div class="chips">
+      <span class="chip">Robot</span><span class="chip">Chipmunk</span>
+      <span class="chip">Deep / Monster</span><span class="chip">Alien</span>
+      <span class="chip">Helium</span><span class="chip">Echo</span>
+      <span class="chip">Reverse</span><span class="chip">Underwater</span>
+      <span class="chip">Telephone</span><span class="chip">Slow motion</span>
+      <span class="chip">Fast forward</span><span class="chip">Custom pitch</span>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy policy</h2>
+    <p class="lead">Last updated: December 2026</p>
+    <div class="legal">
+      <h3>What we collect</h3>
+      <p>Voice Changer does not collect, store or transmit your recordings. Audio you record or import is processed on your device and saved only where you choose to save it.</p>
+
+      <h3>Permissions</h3>
+      <ul>
+        <li><strong>Microphone</strong> — used only while you are recording.</li>
+        <li><strong>Storage / media</strong> — used to save clips and to open audio files you select.</li>
+      </ul>
+
+      <h3>Advertising</h3>
+      <p>The app displays ads served through Google AdMob. AdMob may collect device identifiers and usage data to deliver and measure ads, in line with Google's own privacy policy. You can limit ad personalisation in your device's Google settings.</p>
+
+      <h3>Children</h3>
+      <p>The app is not directed at children under 13 and we do not knowingly collect personal information from them.</p>
+
+      <h3>Changes</h3>
+      <p>If this policy changes, the updated version will be posted on this page with a new date.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p class="lead">Questions, bug reports or takedown requests — reach us through the repository's issue tracker.</p>
+    <a class="btn btn-s" href="https://github.com/gurjieflabs/Voice-Changer/issues">Open an issue</a>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Gurjief Labs</span>
+    <span>
+      <a href="app-ads.txt">app-ads.txt</a> ·
+      <a href="#privacy">Privacy</a> ·
+      <a href="https://github.com/gurjieflabs">GitHub</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  var w = document.getElementById('wave');
+  for (var i = 0; i < 44; i++) {
+    var b = document.createElement('i');
+    b.style.animationDelay = (i * 0.055).toFixed(2) + 's';
+    b.style.animationDuration = (1.0 + (i % 5) * 0.12).toFixed(2) + 's';
+    b.style.opacity = 0.45 + (i % 4) * 0.18;
+    w.appendChild(b);
+  }
+</script>
+
+</body>
+</html>
